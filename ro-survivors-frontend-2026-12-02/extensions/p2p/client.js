@@ -1,4 +1,4 @@
-import { PARTY_LIMIT, PARTY_TO_HOST, partyText, validatePartyProfile, validateSharedPartyLoot } from "../../standalone-party-protocol.js";
+import { P2P_PARTY_LIMIT, PARTY_TO_HOST, partyText, validatePartyProfile, validateSharedPartyLoot } from "../../standalone-party-protocol.js";
 import { MAX_PLAYERS, number, position, stats, expedition, battleData } from "./room.js";
 
 const id = value => number(value, 1e9, 1);
@@ -41,7 +41,7 @@ export function command(m) {
 }
 
 function partyView(m, me) {
-  if (!Array.isArray(m.members) || m.members.length < 2 || m.members.length > PARTY_LIMIT) return null;
+  if (!Array.isArray(m.members) || m.members.length < 2 || m.members.length > P2P_PARTY_LIMIT) return null;
   const members = [];
   for (const row of m.members) {
     const profile = validatePartyProfile(row);
@@ -51,7 +51,7 @@ function partyView(m, me) {
       ...stats(row), online: row.online === true, inRun: row.inRun === true, channel: 1 });
   }
   if (![me, m.leader].every(key => members.some(p => p.id === key))) return null;
-  return { members, me, leader: m.leader };
+  return { members, me, leader: m.leader, limit: P2P_PARTY_LIMIT };
 }
 
 function battleClient(room, me, send, release) {
@@ -89,7 +89,7 @@ function battleClient(room, me, send, release) {
       const mate = mates.get(m.from);
       switch (m.t) {
         case "welcomeRun":
-          if (online || m.host !== host || !Array.isArray(m.ids) || m.ids.length >= PARTY_LIMIT) return;
+          if (online || m.host !== host || !Array.isArray(m.ids) || m.ids.length >= P2P_PARTY_LIMIT) return;
           online = true;
           handlers.welcome(me, host, [...new Set(m.ids)].map(i => mates.get(i)).filter(Boolean));
           handlers.status("online");
@@ -197,7 +197,7 @@ export function createClient(send, notify) {
                 break;
               case "check": {
                 const trip = expedition(m.trip);
-                if (!team || !trip || !Array.isArray(m.ready) || m.ready.length > PARTY_LIMIT || !m.ready.every(id)) return;
+                if (!team || !trip || !Array.isArray(m.ready) || m.ready.length > P2P_PARTY_LIMIT || !m.ready.every(id)) return;
                 const next = proposal(trip);
                 if (offered && next !== offered) return;
                 offered = next;

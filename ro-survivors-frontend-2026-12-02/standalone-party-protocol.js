@@ -2,6 +2,8 @@ import {WORLD_BOSS_PACE} from "./standalone-world-boss-protocol.js";
 import {validPvpMonster,PVP_TIMED_CHEST_LIMIT} from "./standalone-pvp-protocol.js";
 export const PARTY_VERSION = 2;
 export const PARTY_LIMIT = 3;
+// P2P private plaza only: the public party server still enforces PARTY_LIMIT.
+export const P2P_PARTY_LIMIT = 4;
 export const PARTY_MAX_PACKET = 262144;
 export const PARTY_DEFAULT_TRIP = Object.freeze({ stage: "prontera", diff: Object.freeze({count:1,damage:1,hp:1,speed:1,events:1,pace:1}) });
 export const PARTY_HOST_MESSAGES = new Set(["mobs", "cast", "t3", "chest", "bank", "win", "go", "roll", "rolled", "got", "over"]);

@@ -1,5 +1,5 @@
 import {
-  PARTY_LIMIT, PARTY_HOST_MESSAGES, PARTY_TO_HOST, partyText, partyStageAllowed,
+  P2P_PARTY_LIMIT, PARTY_HOST_MESSAGES, PARTY_TO_HOST, partyText, partyStageAllowed,
   validatePartyProfile, validatePartyTrip, validateBattleData, validateSharedPartyLoot,
 } from "../../standalone-party-protocol.js";
 
@@ -166,7 +166,7 @@ export function createRoom() {
         return;
       case "partyInvite": {
         const q = seats.get(m.id);
-        if (!q?.present || q === p || q.team || (team && (!leader || team.members.length >= PARTY_LIMIT))
+        if (!q?.present || q === p || q.team || (team && (!leader || team.members.length >= P2P_PARTY_LIMIT))
             || q.invite?.until > Date.now()) return;
         q.invite = { from: p, until: Date.now() + 30000 };
         q.send({ t: "ask", id: p.id, name: p.profile.name });
@@ -177,7 +177,7 @@ export function createRoom() {
         p.invite = null;
         if (!from?.present || invite.until < Date.now() || team || m.ok !== true) return;
         const group = from.team ?? { members: [from], leader: from };
-        if (group.leader !== from || group.members.length >= PARTY_LIMIT || group.members.some(q => q.run)) return;
+        if (group.leader !== from || group.members.length >= P2P_PARTY_LIMIT || group.members.some(q => q.run)) return;
         cancel(group);
         p.team = from.team = group;
         group.members.push(p);
